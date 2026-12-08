@@ -9,7 +9,7 @@ export async function api<T = any>(path: string, options: RequestInit = {}): Pro
       ...options.headers,
     },
   });
-  if (res.status === 401 && token) { localStorage.clear(); location.reload(); }
+  if (res.status === 401 && token) { localStorage.removeItem('token'); localStorage.removeItem('user'); location.reload(); }
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ?? 'Erro na requisição');
   return data;
