@@ -45,7 +45,8 @@ authRouter.get('/captcha', (_req, res) => {
   res.json({ id, question: `${a} + ${b} = ?` });
 });
 
-authRouter.post('/login', rateLimit({ windowMs: 15 * 60_000, limit: 10 }), async (req, res) => {
+authRouter.post('/login', rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Muitas tentativas de login. Aguarde 15 minutos e tente novamente.' } }), async (req, res) => {
   const { email, password, captchaId, captchaAnswer } = req.body ?? {};
   if (!checkCaptcha(captchaId, captchaAnswer)) return res.status(400).json({ error: 'Verificação de segurança incorreta' });
   const user = await User.findOne({ email: String(email).toLowerCase() }).select('+passwordHash');
@@ -54,5 +55,5 @@ authRouter.post('/login', rateLimit({ windowMs: 15 * 60_000, limit: 10 }), async
     return res.status(401).json({ error: 'Credenciais inválidas' });
   }
   const token = jwt.sign({ sub: user.id, role: user.role, name: user.name }, secret(), { expiresIn: '8h' });
-  res.json({ token, user: { name: user.name, role: user.role } });
+  res.json({ token, user: { name: user.name, email: user.email, role: user.role } });
 });

@@ -1,40 +1,51 @@
-import helmet from 'helmet';
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import mongoose from 'mongoose';
-import { Service, Category, Region, UsageBand } from './models/catalog.js';
-import { crud } from './routes/crud.js';
+import { authRouter, authenticate, adminForWrites } from './auth.js';
+import { servicesRouter, categoriesRouter, regionsRouter, usageBandsRouter } from './routes/catalog.js';
 import { rulesRouter } from './routes/rules.js';
 import { calculateRouter } from './routes/calculate.js';
-import { authRouter, authenticate, adminForWrites } from './auth.js';
+import { meRouter } from './routes/me.js';
+import { requestId, notFound, errorHandler } from './http/errors.js';
+
+// Falha cedo: sem configuração obrigatória a API nem sobe (melhor que quebrar no 1º login)
+for (const key of ['MONGO_URL', 'JWT_SECRET']) {
+  if (!process.env[key]) { console.error(`Variável de ambiente ${key} não definida`); process.exit(1); }
+}
 
 const app = express();
-app.use(cors());
+app.use(requestId);
 app.use(helmet());
-app.use(express.json());
+app.use(cors());
+app.use(express.json({ limit: '100kb' }));
 
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'up' : 'down' });
+  const up = mongoose.connection.readyState === 1;
+  res.status(up ? 200 : 503).json({ status: up ? 'ok' : 'degraded', db: up ? 'up' : 'down' });
 });
 
 app.use('/api/auth', authRouter);
-app.use('/api', authenticate); // tudo abaixo exige login
-app.use('/api/services', adminForWrites, crud(Service));
-app.use('/api/categories', adminForWrites, crud(Category));
-app.use('/api/regions', adminForWrites, crud(Region));
-app.use('/api/usage-bands', adminForWrites, crud(UsageBand, { minQty: 1 }));
+app.use('/api', authenticate);
+app.use('/api/services', adminForWrites, servicesRouter);
+app.use('/api/categories', adminForWrites, categoriesRouter);
+app.use('/api/regions', adminForWrites, regionsRouter);
+app.use('/api/usage-bands', adminForWrites, usageBandsRouter);
 app.use('/api/rules', adminForWrites, rulesRouter);
-app.use('/api/calculate', calculateRouter); // operador também calcula
+app.use('/api/calculate', calculateRouter);
+app.use('/api/me', meRouter); // perfil do próprio usuário (sem adminForWrites)
 
-// Erros não tratados viram 500 com mensagem genérica (não vaza detalhes internos)
-app.use((err: any, _req: any, res: any, _next: any) => {
-  console.error(err);
-  const status = ['ValidationError', 'CastError'].includes(err.name) ? 400 : 500;
-  res.status(status).json({ error: status === 500 ? 'Erro interno' : err.message });
-});
+app.use(notFound);
+app.use(errorHandler);
+
+process.on('unhandledRejection', (e) => console.error('Promise rejeitada sem tratamento:', e));
+mongoose.connection.on('disconnected', () => console.warn('MongoDB desconectado'));
+mongoose.connection.on('reconnected', () => console.info('MongoDB reconectado'));
 
 const port = Number(process.env.PORT ?? 3333);
-mongoose.connect(process.env.MONGO_URL!).then(() => {
-  app.listen(port, () => console.log(`API em http://localhost:${port}`));
-});
+mongoose.connect(process.env.MONGO_URL!, { serverSelectionTimeoutMS: 5000 })
+  .then(() => app.listen(port, () => console.log(`API em http://localhost:${port}`)))
+  .catch((e) => { console.error('Não foi possível conectar ao MongoDB:', e.message); process.exit(1); });
+
+export { app };
