@@ -17,11 +17,14 @@ const OPS: Record<string, (a: number, b: any) => boolean> = {
   gte: (a, b) => a >= b,
   lt: (a, b) => a < b,
   lte: (a, b) => a <= b,
-  between: (a, [min, max]) => a >= min && a <= max,
-  in: (a, list) => list.includes(a),
+  between: (a, v) => Array.isArray(v) && a >= v[0] && a <= v[1],
+  in: (a, v) => Array.isArray(v) && v.includes(a),
 };
 
-const matches = (c: Condition, ctx: Context) => OPS[c.operator]?.(ctx[c.field], c.value) ?? false;
+// Regra malformada (ex: dado antigo no banco) não derruba o cálculo: a condição só não casa
+const matches = (c: Condition, ctx: Context) => {
+  try { return OPS[c.operator]?.(ctx[c.field], c.value) ?? false; } catch { return false; }
+};
 
 export function calculate(input: {
   ctx: Context; basePrice: number; regionFactor: number; rules: RuleInput[]; bands: Band[];
@@ -54,7 +57,8 @@ export function calculate(input: {
     const ref = applyOn === 'base' ? initial : subtotal;
     const amount = round(valueType === 'percent' ? ref * value / 100 : value);
     const before = subtotal;
-    subtotal = round(type === 'discount' ? subtotal - amount : subtotal + amount);
+    // Preço nunca fica negativo, mesmo com descontos acumulados
+    subtotal = Math.max(0, round(type === 'discount' ? subtotal - amount : subtotal + amount));
     if (rule.exclusiveGroup) usedGroups.add(rule.exclusiveGroup);
     steps.push({ rule: rule.code, name: rule.name, applied: true, type, valueType, value, amount, before, after: subtotal });
     if (rule.stopProcessing) break;

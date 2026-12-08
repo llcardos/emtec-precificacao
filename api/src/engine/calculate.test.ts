@@ -41,4 +41,21 @@ describe('motor de cálculo', () => {
     expect(r.initialUnitPrice).toBe(375);
     expect(r.finalUnitPrice).toBe(431.25);
   });
+
+  it('nunca gera preço negativo com descontos acumulados', () => {
+    const big: RuleInput = { code: 'X', name: 'Desconto fixo enorme', priority: 1, conditions: [],
+      action: { type: 'discount', valueType: 'fixed', value: 99999 } };
+    const r = calculate({ ctx: { serviceCode: 1, categoryCode: 1, regionCode: 1, quantity: 1 },
+      basePrice: 100, regionFactor: 1, rules: [big], bands: [] });
+    expect(r.finalUnitPrice).toBe(0);
+  });
+
+  it('ignora condição malformada sem quebrar o cálculo', () => {
+    const bad: RuleInput = { code: 'BAD', name: 'Malformada', priority: 1,
+      conditions: [{ field: 'quantity', operator: 'between', value: 50 }], action: { type: 'discount', value: 10 } };
+    const r = calculate({ ctx: { serviceCode: 1, categoryCode: 1, regionCode: 1, quantity: 60 },
+      basePrice: 100, regionFactor: 1, rules: [bad], bands: [] });
+    expect(r.finalUnitPrice).toBe(100);
+    expect(r.steps[0].applied).toBe(false);
+  });
 });
