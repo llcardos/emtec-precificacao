@@ -1,24 +1,17 @@
 import { Router } from 'express';
-import { z } from 'zod';
-import { Service, Region, UsageBand } from '../models/catalog.js';
+import { Service, Category, Region, UsageBand } from '../models/catalog.js';
 import { Rule } from '../models/rule.js';
 import { calculate } from '../engine/calculate.js';
-
-const input = z.object({
-  serviceCode: z.number().int(), categoryCode: z.number().int(),
-  regionCode: z.number().int(), quantity: z.number().int().min(1),
-});
+import { HttpError, validate } from '../http/errors.js';
+import { calculateSchema } from '../validation/schemas.js';
 
 export const calculateRouter = Router();
-calculateRouter.post('/', async (req, res) => {
-  const parsed = input.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'Dados inválidos', details: parsed.error.issues });
-  const ctx = parsed.data;
-
+calculateRouter.post('/', validate(calculateSchema), async (req, res) => {
+  const ctx = req.body;
   const now = new Date();
-  // Consultas em paralelo; regras já vêm filtradas (ativas + vigentes) e ordenadas pelo índice
-  const [service, region, bands, rules] = await Promise.all([
+  const [service, category, region, bands, rules] = await Promise.all([
     Service.findOne({ code: ctx.serviceCode, active: true }).lean(),
+    Category.findOne({ code: ctx.categoryCode, active: true }).lean(),
     Region.findOne({ code: ctx.regionCode, active: true }).lean(),
     UsageBand.find({ active: true }).lean(),
     Rule.find({
@@ -29,7 +22,10 @@ calculateRouter.post('/', async (req, res) => {
       ],
     }).sort({ priority: 1 }).lean(),
   ]);
-  if (!service || !region) return res.status(404).json({ error: 'Serviço ou região não encontrados' });
+  // Mensagem específica para cada cadastro ausente/inativo
+  if (!service) throw new HttpError(404, `Serviço ${ctx.serviceCode} não encontrado ou inativo`);
+  if (!category) throw new HttpError(404, `Categoria ${ctx.categoryCode} não encontrada ou inativa`);
+  if (!region) throw new HttpError(404, `Região ${ctx.regionCode} não encontrada ou inativa`);
 
   res.json(calculate({
     ctx, basePrice: service.basePrice, regionFactor: region.priceFactor, bands: bands as any, rules: rules as any,
