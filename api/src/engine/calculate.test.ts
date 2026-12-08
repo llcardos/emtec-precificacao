@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculate, RuleInput, Band } from './calculate.js';
+import { calculate, type RuleInput, type Band } from './calculate.js';
 
 const bands: Band[] = [
   { minQty: 1, maxQty: 10, surchargePct: 0 }, { minQty: 11, maxQty: 50, surchargePct: 5 },

@@ -19,7 +19,7 @@ const BASE = [R001, R002, R003];
 /** Atalho: run(serviço, categoria, região, qtd, regras?) */
 function run(s: number, c: number, r: number, q: number, rules: RuleInput[] = BASE) {
   const ctx: Context = { serviceCode: s, categoryCode: c, regionCode: r, quantity: q };
-  return calculate({ ctx, basePrice: SERVICES[s], regionFactor: REGIONS[r], rules, bands });
+  return calculate({ ctx, basePrice: SERVICES[s]!, regionFactor: REGIONS[r]!, rules, bands });
 }
 const applied = (res: ReturnType<typeof run>) => res.steps.filter(s => s.applied).map(s => s.rule);
 

@@ -30,12 +30,13 @@ const condition = z.object({
   operator: z.enum(OPERATORS, { error: 'Operador inválido' }),
   value: z.union([z.number(), z.array(z.number())], { error: 'Valor deve ser número ou lista de números' }),
 }).superRefine((c, ctx) => {
-  const isArr = Array.isArray(c.value);
+  const arr = Array.isArray(c.value) ? c.value : null;
+  const isArr = arr !== null;
   if (c.operator === 'between') {
-    if (!isArr || c.value.length !== 2) ctx.addIssue({ code: 'custom', path: ['value'], message: '"entre" exige [mínimo, máximo]' });
-    else if (c.value[0] > c.value[1]) ctx.addIssue({ code: 'custom', path: ['value'], message: 'Mínimo maior que o máximo' });
+    if (!arr || arr.length !== 2) ctx.addIssue({ code: 'custom', path: ['value'], message: '"entre" exige [mínimo, máximo]' });
+    else if (arr[0]! > arr[1]!) ctx.addIssue({ code: 'custom', path: ['value'], message: 'Mínimo maior que o máximo' });
   } else if (c.operator === 'in') {
-    if (!isArr || c.value.length === 0) ctx.addIssue({ code: 'custom', path: ['value'], message: '"em" exige uma lista com ao menos 1 valor' });
+    if (!arr || arr.length === 0) ctx.addIssue({ code: 'custom', path: ['value'], message: '"em" exige uma lista com ao menos 1 valor' });
   } else if (isArr) {
     ctx.addIssue({ code: 'custom', path: ['value'], message: `Operador "${c.operator}" exige um único número` });
   }

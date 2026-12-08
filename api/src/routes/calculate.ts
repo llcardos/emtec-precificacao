@@ -28,6 +28,6 @@ calculateRouter.post('/', validate(calculateSchema), async (req, res) => {
   if (!region) throw new HttpError(404, `Região ${ctx.regionCode} não encontrada ou inativa`);
 
   res.json(calculate({
-    ctx, basePrice: service.basePrice, regionFactor: region.priceFactor, bands: bands as any, rules: rules as any,
+    ctx, basePrice: Number(service.basePrice), regionFactor: Number(region.priceFactor), bands: bands as any, rules: rules as any,
   }));
 });

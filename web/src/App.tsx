@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { api } from './api';
 import { Toaster } from './components/Toaster';
 import { toast } from './components/toast';
 
@@ -21,19 +20,7 @@ const TABS = ['Cálculo', 'Regras', 'Serviços', 'Categorias', 'Regiões', 'Faix
 
 export default function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') ?? 'null'));
-  const [cred, setCred] = useState({ email: 'admin@emtec.com', password: '' });
-  const [error, setError] = useState('');
   const [tab, setTab] = useState<string>('Cálculo');
-
-  async function login(e: React.FormEvent) {
-    e.preventDefault();
-    try {
-      const { token, user } = await api('/auth/login', { method: 'POST', body: JSON.stringify(cred) });
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
-      setUser(user);
-    } catch (err: any) { setError(err.message); }
-  }
 
   if (!user) return (
     <>
