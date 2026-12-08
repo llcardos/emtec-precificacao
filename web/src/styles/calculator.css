@@ -1,0 +1,158 @@
+/* ===== Cálculo ===== */
+.calc-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.calc-layout .card {
+    margin-top: 0;
+}
+
+.calc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 16px;
+}
+
+.calc-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.calc-form select,
+.calc-form input {
+    width: 100%;
+}
+
+.calc-form>button {
+    margin-top: 6px;
+    padding: 14px;
+}
+
+.stepper {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    gap: 6px;
+}
+
+.stepper input {
+    text-align: center;
+    font-weight: 800;
+}
+
+.calc-result .empty {
+    min-height: 240px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+}
+
+.totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: end;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.big {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    margin: 4px 0;
+}
+
+.total-box {
+    text-align: right;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: #22d3ee0d;
+    border: 1px solid #22d3ee33;
+}
+
+.total-box .big {
+    font-size: 26px;
+}
+
+.down {
+    color: #34d399;
+}
+
+.up {
+    color: #fbbf24;
+}
+
+.timeline {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+    position: relative;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border);
+}
+
+.timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 14px;
+    padding: 8px 0;
+}
+
+.timeline li p {
+    margin: 4px 0 0;
+}
+
+.timeline .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    z-index: 1;
+    margin-top: 2px;
+}
+
+.timeline .start .dot,
+.timeline .end .dot {
+    background: var(--cyan);
+    border-color: var(--cyan);
+}
+
+.timeline .applied.discount .dot {
+    background: #34d399;
+    border-color: #34d399;
+}
+
+.timeline .applied.surcharge .dot {
+    background: #fbbf24;
+    border-color: #fbbf24;
+}
+
+.timeline .skipped {
+    opacity: .6;
+}
+
+@media (max-width: 900px) {
+    .calc-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .calc-form {
+        position: static;
+    }
+}

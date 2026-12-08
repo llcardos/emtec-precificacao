@@ -1,0 +1,135 @@
+/* ===== Usuário no cabeçalho ===== */
+.header-right {
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  font-weight: 900;
+  letter-spacing: .02em;
+  color: #fff;
+  background: linear-gradient(135deg, #22d3ee, #2563eb 55%, #4f46e5);
+  box-shadow: 0 0 0 2px #0f172a, 0 0 0 3px #22d3ee55;
+}
+
+.user-menu {
+  position: relative;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px 4px 4px !important;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, .06) !important;
+  border: 1px solid rgba(148, 163, 184, .2) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 14px !important;
+}
+
+.user-chip:hover {
+  border-color: #22d3ee80 !important;
+  transform: none !important;
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.user-text b {
+  font-size: 13px;
+}
+
+.role {
+  display: inline-block;
+  font-size: 9px !important;
+  font-weight: 900;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.role.admin {
+  color: #22d3ee;
+  background: #22d3ee1a;
+}
+
+.role.operator {
+  color: #a5b4fc;
+  background: #6366f122;
+}
+
+.caret {
+  color: var(--muted);
+  transition: transform .2s;
+  font-size: 12px;
+}
+
+.caret.up {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 40;
+  min-width: 260px;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 60px -20px #000;
+  animation: lgIn .18s ease;
+}
+
+.dropdown-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 10px 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+.dropdown-head div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown button {
+  width: 100%;
+  text-align: left;
+  background: transparent !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+
+.dropdown button:hover {
+  background: var(--surface-2) !important;
+  transform: none !important;
+}
+
+.dropdown button.danger {
+  color: #f87171 !important;
+}

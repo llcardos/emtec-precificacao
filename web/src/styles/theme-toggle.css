@@ -1,0 +1,59 @@
+/* ===== Botão de tema ===== */
+.theme-toggle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, .2) !important;
+  background: rgba(148, 163, 184, .06) !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  transition: color .2s, border-color .2s;
+}
+
+.theme-toggle:hover {
+  color: var(--cyan) !important;
+  border-color: #22d3ee80 !important;
+  transform: none !important;
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px #22d3ee66 !important;
+}
+
+.theme-toggle.floating {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 10;
+}
+
+.theme-icon {
+  display: flex;
+  animation: spinIn .4s ease;
+}
+
+@keyframes spinIn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.theme-toggle.floating {
+  top: auto;
+  bottom: 24px;
+}

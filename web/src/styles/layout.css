@@ -1,0 +1,88 @@
+/* Fundo (grade + partículas), cabeçalho, logo e abas */
+/* Grade quadriculada sutil + brilho, igual ao fundo do site */
+body {
+  background:
+    linear-gradient(rgba(148, 163, 184, .05) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(148, 163, 184, .05) 1px, transparent 1px) 0 0 / 48px 48px,
+    radial-gradient(circle at 20% 0%, #1e3a8a55, transparent 45%),
+    radial-gradient(circle at 90% 80%, #0e749033, transparent 40%),
+    #020617;
+  background-attachment: fixed;
+}
+
+.particles {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.container,
+.login-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Menu no estilo do site: pílula + linha ciano + itens em caixa alta */
+header.row {
+  position: relative;
+  background: #0f172abf;
+  backdrop-filter: blur(8px);
+}
+
+header.row::after {
+  content: '';
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #22d3ee80, transparent);
+}
+
+.tabs button {
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  font-size: 11px;
+}
+
+.tabs button.secondary {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+}
+
+.tabs button.secondary:hover {
+  color: var(--cyan);
+}
+
+header button,
+button.active {
+  background: linear-gradient(90deg, #22d3ee, #3b82f6);
+  color: #020617;
+  font-weight: 900;
+  box-shadow: 0 0 30px -10px rgba(34, 211, 238, .8);
+  transition: all .2s;
+}
+
+header button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px -8px rgba(34, 211, 238, .95);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand img {
+  height: 40px;
+}
+
+.login-logo {
+  height: 56px;
+  align-self: flex-start;
+}

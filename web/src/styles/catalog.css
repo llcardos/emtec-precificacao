@@ -1,0 +1,49 @@
+/* ===== Cadastros ===== */
+.detail {
+    margin-right: 14px;
+    white-space: nowrap;
+}
+
+.modal.narrow {
+    max-width: 520px;
+}
+
+.form-grid {
+    display: grid;
+    gap: 14px;
+}
+
+.affix {
+    position: relative;
+}
+
+.affix::before {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.affix input {
+    padding-left: 40px !important;
+}
+
+.affix.money::before {
+    content: 'R$';
+}
+
+.affix.factor::before {
+    content: '×';
+}
+
+.affix.pct::before {
+    content: '%';
+}
+
+.affix.qty::before {
+    content: '#';
+}
