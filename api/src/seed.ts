@@ -1,12 +1,14 @@
+import bcrypt from 'bcryptjs';
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { Service, Category, Region, UsageBand } from './models/catalog.js';
 import { Rule } from './models/rule.js';
+import { User } from './models/user.js';
 
 await mongoose.connect(process.env.MONGO_URL!);
 
 // Idempotente: limpa e recria (apenas para ambiente de dev/demo)
-await Promise.all([Service, Category, Region, UsageBand, Rule].map((m: any) => m.deleteMany({})));
+await Promise.all([Service, Category, Region, UsageBand, Rule].map((m: any) => m.deleteMany({ User })));
 
 await Service.insertMany([
   { code: 1, name: 'Suporte Técnico', basePrice: 100 },
@@ -49,6 +51,10 @@ await Rule.insertMany([
     conditions: [{ field: 'quantity', operator: 'between', value: [51, 100] }],
     action: { type: 'surcharge', value: 10 },
   },
+]);
+await User.create([
+  { name: 'Administrador', email: 'admin@emtec.com', passwordHash: await bcrypt.hash('admin123', 10), role: 'admin' },
+  { name: 'Operador', email: 'operador@emtec.com', passwordHash: await bcrypt.hash('operador123', 10), role: 'operator' },
 ]);
 
 console.log('Seed concluído');
