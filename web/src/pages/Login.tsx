@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { EyeIcon } from '../components/PasswordInput';
 
 // Ícones inline (mesmo desenho dos ícones Lucide usados no site)
 const Icon = ({ d, size = 18 }: { d: string; size?: number }) => (
@@ -24,7 +25,9 @@ export function Login({ onLogin }: { onLogin: (u: any) => void }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const newCaptcha = () => api('/auth/captcha').then(setCaptcha).then(() => setAnswer(''));
+  const newCaptcha = () => api('/auth/captcha')
+    .then(setCaptcha).then(() => setAnswer(''))
+    .catch((err) => { setCaptcha({ id: '', question: '— = ?' }); setError(err.message); });
   useEffect(() => { newCaptcha(); }, []);
 
   async function submit(e: React.FormEvent) {
@@ -82,7 +85,7 @@ export function Login({ onLogin }: { onLogin: (u: any) => void }) {
                 <span className="lg-icon"><Icon d={I.lock} /></span>
                 <input autoComplete="current-password" placeholder="••••••••" required type={show ? 'text' : 'password'}
                   value={cred.password} onChange={e => setCred({ ...cred, password: e.target.value })} />
-                <button type="button" className="lg-eye" onClick={() => setShow(!show)} aria-label="Mostrar senha"><Icon d={I.eye} /></button>
+                <button type="button" className="lg-eye" onClick={() => setShow(!show)} aria-label={show ? 'Ocultar senha' : 'Mostrar senha'} title={show ? 'Ocultar senha' : 'Mostrar senha'}><EyeIcon off={show} /></button>
               </div>
             </div>
 
