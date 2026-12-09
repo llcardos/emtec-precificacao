@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { EyeIcon } from '../components/PasswordInput';
+import { toast } from '../components/toast';
 
 // Ícones inline (mesmo desenho dos ícones Lucide usados no site)
 const Icon = ({ d, size = 18 }: { d: string; size?: number }) => (
@@ -22,17 +23,16 @@ export function Login({ onLogin }: { onLogin: (u: any) => void }) {
   const [captcha, setCaptcha] = useState({ id: '', question: '...' });
   const [answer, setAnswer] = useState('');
   const [show, setShow] = useState(false);
-  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const newCaptcha = () => api('/auth/captcha')
     .then(setCaptcha).then(() => setAnswer(''))
-    .catch((err) => { setCaptcha({ id: '', question: '— = ?' }); setError(err.message); });
+    .catch((err) => { setCaptcha({ id: '', question: '— = ?' }); toast.error(err.message); });
   useEffect(() => { newCaptcha(); }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setError(''); setLoading(true);
+    setLoading(true);
     try {
       const { token, user } = await api('/auth/login', {
         method: 'POST', body: JSON.stringify({ ...cred, captchaId: captcha.id, captchaAnswer: answer }),
@@ -41,7 +41,7 @@ export function Login({ onLogin }: { onLogin: (u: any) => void }) {
       localStorage.setItem('user', JSON.stringify(user));
       onLogin(user);
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message);
       newCaptcha(); // captcha é de uso único: gera outro a cada tentativa
     } finally { setLoading(false); }
   }
@@ -102,7 +102,6 @@ export function Login({ onLogin }: { onLogin: (u: any) => void }) {
               <span>{loading ? 'Validando...' : 'Iniciar Sessão'}</span>
               <Icon d={I.chevron} size={20} />
             </button>
-            {error && <p className="error" role="alert">{error}</p>}
           </form>
           <div className="lg-foot">
             <span className="lg-privacy"><Icon d={I.shield} size={12} /> Nossa Política de Privacidade</span>
